@@ -1,0 +1,41 @@
+# Local development only. Production uses MongoDB Atlas (see README).
+services:
+  mongo:
+    image: mongo:7
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: { context: ./backend, target: dev }
+    ports: ["127.0.0.1:5000:5000"]
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/civicloop
+      JWT_ACCESS_SECRET: local-development-only-secret-not-for-production
+      CLIENT_ORIGINS: http://localhost:5173
+      APP_URL: http://localhost:5173
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/scripts:/app/scripts
+      - uploads:/app/uploads
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  frontend:
+    build: { context: ./frontend, target: dev }
+    ports: ["127.0.0.1:5173:5173"]
+    environment:
+      VITE_API_URL: http://localhost:5000
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on: [backend]
+
+volumes:
+  mongo-data:
+  uploads:
