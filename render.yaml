@@ -19,9 +19,9 @@ services:
       - key: STORAGE_DRIVER
         value: cloudinary
       - key: CLIENT_ORIGINS
-        value: https://example.com
+        value: https://civiclloop.vercel.app
       - key: APP_URL
-        value: https://example.com
+        value: https://civiclloop.vercel.app
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET
